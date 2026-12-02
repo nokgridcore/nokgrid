@@ -24,6 +24,8 @@ export interface OptionProps extends Omit<
 	badgeVariant?: BadgeVariant;
 	badgeLabel?: string;
 	label: string;
+	/** Matched against Select's value/defaultValue */
+	value?: string;
 }
 
 const fieldSizeClasses: Record<OptionSize, string> = {
@@ -95,6 +97,7 @@ export const Option = forwardRef<HTMLDivElement, OptionProps>(
 			badgeVariant,
 			badgeLabel,
 			label,
+			value,
 			className,
 			...props
 		},
@@ -128,6 +131,7 @@ export const Option = forwardRef<HTMLDivElement, OptionProps>(
 				role='option'
 				aria-selected={isSelected}
 				aria-disabled={isDisabled || undefined}
+				data-value={value}
 				tabIndex={isDisabled ? -1 : 0}
 				className={classes}
 				{...props}>

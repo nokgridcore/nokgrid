@@ -105,3 +105,24 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+const CITIES = ['Abuja', 'Accra', 'Benin City', 'Calabar', 'Enugu', 'Ibadan', 'Jos', 'Kaduna', 'Kano', 'Lagos Island', 'Lagos Mainland', 'Owerri', 'Port Harcourt', 'Uyo'];
+
+/**
+ * Selected by value, with a list long enough to scroll. Focus the trigger and use the arrow keys,
+ * Home/End, Enter, Escape, or type a city's first letters.
+ */
+export const ValueAndKeyboard: Story = {
+	args: { label: 'City', placeholder: 'Choose a city', defaultValue: 'lagos-island' },
+	render: ({ theme = 'light', ...props }) => (
+		<div
+			data-theme={theme === 'dark' ? 'dark' : undefined}
+			style={{ background: 'var(--nok-color-background-canvas)', width: '100%', padding: '2rem' }}>
+			<Select {...props}>
+				{CITIES.map((city) => (
+					<Option key={city} label={city} value={city.toLowerCase().replace(/ /g, '-')} />
+				))}
+			</Select>
+		</div>
+	),
+};
