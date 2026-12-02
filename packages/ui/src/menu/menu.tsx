@@ -7,7 +7,6 @@ import {
 	HTMLAttributes,
 	isValidElement,
 	MouseEvent as ReactMouseEvent,
-	ReactElement,
 	ReactNode,
 	useState,
 } from 'react';

@@ -148,7 +148,7 @@ const meta = {
 		itemsInfoText: '1-10 of 40 items',
 		theme: 'light',
 	},
-	render: (args) => {
+	render: function Render(args) {
 		const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 		const [nameSortState, setNameSortState] = useState<NonNullable<TableHeaderCellProps['sortState']>>('none');
 

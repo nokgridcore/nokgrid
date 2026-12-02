@@ -259,7 +259,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 			const start = highlightedIndex ?? selectedIndex ?? -1;
 			const ordered = [...enabledIndexes.filter((i) => i > start), ...enabledIndexes.filter((i) => i <= start)];
 			const match = ordered.find((i) =>
-				childrenArray[i].props.label.toLowerCase().startsWith(typeahead.current.text),
+				childrenArray[i]?.props.label?.toLowerCase().startsWith(typeahead.current.text),
 			);
 			if (match === undefined) return;
 			if (isOpen) setHighlightedIndex(match);
