@@ -91,3 +91,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Password: Story = {
+	args: { label: 'Password', type: 'password', revealable: true, placeholder: 'Enter your password', helperText: undefined },
+};
+
+export const ClickableTrailingIcon: Story = {
+	args: {
+		label: 'Invite link',
+		defaultValue: 'https://crowdsync.ng/invite/4f9a',
+		trailingIcon: 'Copy',
+		trailingIconLabel: 'Copy link',
+		onTrailingIconClick: () => {},
+		helperText: undefined,
+	},
+};

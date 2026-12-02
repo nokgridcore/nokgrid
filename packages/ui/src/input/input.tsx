@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, InputHTMLAttributes, useId } from 'react';
+import { forwardRef, InputHTMLAttributes, useId, useState } from 'react';
 import { nokTailwindTheme } from '@nokgridcore/tokens/tailwind-theme';
 import { Icon, IconName } from '../icons/Icon.js';
 
@@ -31,6 +31,11 @@ export interface InputProps extends Omit<
 	state?: InputState;
 	leadingIcon?: IconName;
 	trailingIcon?: IconName;
+	/** Makes the trailing icon a button (e.g. clear, copy). Needs `trailingIconLabel`. */
+	onTrailingIconClick?: () => void;
+	trailingIconLabel?: string;
+	/** Password fields only: an eye button that shows and hides the value. */
+	revealable?: boolean;
 }
 
 const fieldSizeClasses: Record<InputSize, string> = {
@@ -78,6 +83,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 			state = 'default',
 			leadingIcon,
 			trailingIcon,
+			onTrailingIconClick,
+			trailingIconLabel,
+			revealable = false,
+			type,
 			id,
 			className,
 			style,
@@ -86,6 +95,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 		ref,
 	) => {
 		const generatedId = useId();
+		const [revealed, setRevealed] = useState(false);
+		const canReveal = revealable && type === 'password';
+		const trailingName = canReveal ? (revealed ? 'EyeOff' : 'Eye') : trailingIcon;
+		const trailingAction = canReveal ? () => setRevealed((value) => !value) : onTrailingIconClick;
+		const trailingActionLabel = canReveal ? (revealed ? 'Hide password' : 'Show password') : trailingIconLabel;
 		const inputId = id ?? generatedId;
 		const isDisabled = state === 'disabled';
 		const isReadOnly = state === 'readonly';
@@ -207,6 +221,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 						disabled={isDisabled}
 						readOnly={isReadOnly}
 						aria-invalid={isError || undefined}
+						type={canReveal && revealed ? 'text' : type}
 						style={{
 							...nokTailwindTheme.textStyles[bodyStyleKey[size]],
 							flex: 1,
@@ -224,15 +239,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 						}
 						{...props}
 					/>
-					{trailingIcon && (
-						<Icon
-							name={trailingIcon}
-							size={iconSizeForInputSize[size]}
-							// Field icons sit on icon/secondary so they match the
-							// placeholder exactly — the design system's own field-icon fix.
-							color={isDisabled ? 'disabled' : 'secondary'}
-						/>
-					)}
+					{trailingName &&
+						(trailingAction && !isDisabled ?
+							<button
+								type='button'
+								onClick={trailingAction}
+								aria-label={trailingActionLabel}
+								aria-pressed={canReveal ? revealed : undefined}
+								className='-m-1 inline-flex shrink-0 items-center justify-center rounded-sm p-1 transition-colors hover:bg-background-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nok-color-border-focus)]'>
+								<Icon name={trailingName} size={iconSizeForInputSize[size]} color='secondary' />
+							</button>
+						:	<Icon
+								name={trailingName}
+								size={iconSizeForInputSize[size]}
+								// Field icons sit on icon/secondary so they match the
+								// placeholder exactly — the design system's own field-icon fix.
+								color={isDisabled ? 'disabled' : 'secondary'}
+							/>)}
 				</div>
 
 				{helperText && (
