@@ -157,7 +157,8 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 							style={{
 								width: '28px',
 								height: '28px',
-								boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.16)',
+								border: '1px solid var(--nok-color-border-default, #D9D9D9)',
+								boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
 								transform: `scale(${showTrigger ? 1 : 0.85})`,
 								transition: 'transform 150ms ease',
 							}}>

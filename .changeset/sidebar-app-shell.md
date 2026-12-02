@@ -4,7 +4,7 @@
 
 Sidebar: fills its parent's height (was a fixed 720px) and reads its background from `--nok-sidebar-background`, falling back to the surface colour. SidebarContent no longer scrolls sideways.
 
-SidebarHeader: `logo` takes any node (an image or SVG) as well as an icon name, a new `trailing` slot replaces the collapse trigger (e.g. a close button in a drawer), the trigger sets `aria-expanded`, and its icon is visible on the white badge.
+SidebarHeader: `logo` takes any node (an image or SVG) as well as an icon name, a new `trailing` slot replaces the collapse trigger (e.g. a close button in a drawer), the trigger sets `aria-expanded`, and the collapsed badge has a visible icon, a hairline border and a stronger shadow so it stands out over the top bar.
 
 SidebarFooter: new `profileInitials`, shown when there's no `profileImage`.
 
