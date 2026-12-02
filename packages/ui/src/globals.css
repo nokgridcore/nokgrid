@@ -12,3 +12,29 @@
 .nok-textarea::-webkit-resizer {
 	display: none;
 }
+
+/* Browser autofill. Chrome/Edge/Safari paint their own background on the inner
+   <input>, which sits inside the field's padding, so it showed as a box within
+   the box. Instead the whole field (data-nok-field: Input, SearchInput,
+   TextArea) takes an autofill tint from the theme, and the inner control is
+   painted the same colour with an inset shadow, the one style browsers let
+   pages override on autofilled fields. Separate rules per selector: a browser
+   that doesn't know one pseudo-class would otherwise drop the whole list. */
+[data-nok-field]:has(:autofill) {
+	background-color: var(--nok-color-background-info);
+}
+[data-nok-field]:has(:-webkit-autofill) {
+	background-color: var(--nok-color-background-info);
+}
+[data-nok-field] :autofill {
+	-webkit-box-shadow: 0 0 0 1000px var(--nok-color-background-info) inset;
+	box-shadow: 0 0 0 1000px var(--nok-color-background-info) inset;
+	-webkit-text-fill-color: var(--nok-color-text-primary);
+	caret-color: var(--nok-color-text-primary);
+}
+[data-nok-field] :-webkit-autofill {
+	-webkit-box-shadow: 0 0 0 1000px var(--nok-color-background-info) inset;
+	box-shadow: 0 0 0 1000px var(--nok-color-background-info) inset;
+	-webkit-text-fill-color: var(--nok-color-text-primary);
+	caret-color: var(--nok-color-text-primary);
+}

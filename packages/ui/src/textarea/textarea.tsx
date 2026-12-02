@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, TextareaHTMLAttributes, useId } from 'react';
+import { CSSProperties, forwardRef, TextareaHTMLAttributes, useId } from 'react';
 import { nokTailwindTheme } from '@nokgridcore/tokens/tailwind-theme';
 
 type TextAreaVariant = 'default' | 'underline';
@@ -29,11 +29,21 @@ export interface TextAreaProps extends Omit<
 	showResize?: boolean;
 	/** Storybook preview + real functional states (error/disabled/readonly) */
 	state?: TextAreaState;
+	/**
+	 * Field height: a number (px) or any CSS length. Defaults to 84px, unless
+	 * `rows` is set without a height, in which case `rows` decides.
+	 */
+	height?: number | string;
+	/**
+	 * Grow with the content, starting from `height` (or 84px). Uses CSS
+	 * field-sizing; browsers without it keep the starting height and the grip.
+	 */
+	autoGrow?: boolean;
 }
 
-// Fixed height — not yet tokenized by Manny (no dedicated TextArea size
+// Default height — not yet tokenized by Manny (no dedicated TextArea size
 // tokens exist). Flag: does TextArea need sm/md/lg sizes like Input?
-const FIXED_HEIGHT = '84px';
+const DEFAULT_HEIGHT = '84px';
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 	(
@@ -48,6 +58,8 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 			showBg,
 			showResize = true,
 			state = 'default',
+			height,
+			autoGrow = false,
 			id,
 			className,
 			style,
@@ -55,6 +67,15 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 		},
 		ref,
 	) => {
+		const heightValue = typeof height === 'number' ? `${height}px` : height;
+		// Without a height, a native `rows` sizes the field; otherwise the default applies
+		const resolvedHeight = heightValue ?? (props.rows ? undefined : DEFAULT_HEIGHT);
+		const sizeStyle: CSSProperties = autoGrow
+			? ({
+					fieldSizing: 'content',
+					minHeight: resolvedHeight ?? DEFAULT_HEIGHT,
+				} as CSSProperties)
+			: { height: resolvedHeight };
 		const generatedId = useId();
 		const fieldId = id ?? generatedId;
 		const isDisabled = state === 'disabled';
@@ -184,7 +205,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 					</div>
 				)}
 
-				<div className={fieldClasses} style={forcedStyle}>
+				<div data-nok-field='' className={fieldClasses} style={forcedStyle}>
 					<textarea
 						ref={ref}
 						id={fieldId}
@@ -193,7 +214,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 						aria-invalid={isError || undefined}
 						style={{
 							...nokTailwindTheme.textStyles['body-sm'],
-							height: FIXED_HEIGHT,
+							...sizeStyle,
 							width: '100%',
 							resize: resizeEnabled ? 'vertical' : 'none',
 							background: 'transparent',

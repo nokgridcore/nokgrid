@@ -191,7 +191,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 					</label>
 				)}
 
-				<div className={fieldClasses} style={forcedStyle}>
+				<div data-nok-field='' className={fieldClasses} style={forcedStyle}>
 					{leadingIcon && (
 						<Icon
 							name={leadingIcon}
