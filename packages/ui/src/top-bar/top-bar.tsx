@@ -3,11 +3,13 @@
 import { CSSProperties, HTMLAttributes, ReactNode, forwardRef } from 'react';
 import { nokTailwindTheme } from '@nokgridcore/tokens/tailwind-theme';
 import { Icon, IconName } from '../icons/Icon.js';
-import { SearchInput } from '../search-input/search-input.js';
+import { SearchInput, SearchInputProps } from '../search-input/search-input.js';
 
 export interface TopBarProps extends HTMLAttributes<HTMLElement> {
 	showSidebarToggle?: boolean;
 	onSidebarToggle?: () => void;
+	/** Sets aria-expanded on the sidebar toggle. */
+	sidebarExpanded?: boolean;
 	logo?: IconName;
 	showLogo?: boolean;
 	productName?: string;
@@ -20,6 +22,8 @@ export interface TopBarProps extends HTMLAttributes<HTMLElement> {
 	additional?: ReactNode;
 	showSearch?: boolean;
 	searchPlaceholder?: string;
+	/** Passed to the SearchInput (value, onChange, onClear …). */
+	searchProps?: SearchInputProps;
 	/** Actions slot — the icon buttons on the right (help, notifications, settings…). */
 	showActions?: boolean;
 	actions?: ReactNode;
@@ -42,9 +46,10 @@ export const TopBar = forwardRef<HTMLElement, TopBarProps>(
 		{
 			showSidebarToggle = true,
 			onSidebarToggle,
-			logo = 'LayoutGrid',
+			sidebarExpanded,
+			logo,
 			showLogo = true,
-			productName = 'NokGridCore',
+			productName,
 			showProductName = true,
 			showLeading = true,
 			leading,
@@ -52,6 +57,7 @@ export const TopBar = forwardRef<HTMLElement, TopBarProps>(
 			additional,
 			showSearch = true,
 			searchPlaceholder = 'Search...',
+			searchProps,
 			showActions = true,
 			actions,
 			className,
@@ -80,6 +86,7 @@ export const TopBar = forwardRef<HTMLElement, TopBarProps>(
 						<button
 							type='button'
 							aria-label='Toggle sidebar'
+							aria-expanded={sidebarExpanded}
 							onClick={onSidebarToggle}
 							className={iconButtonClass}
 							style={{ width: '28px', height: '28px' }}>
@@ -107,7 +114,7 @@ export const TopBar = forwardRef<HTMLElement, TopBarProps>(
 				</div>
 
 				<div className='flex shrink-0 items-center' style={{ gap: CLUSTER_GAP }}>
-					{showSearch && <SearchInput size='sm' placeholder={searchPlaceholder} />}
+					{showSearch && <SearchInput size='sm' placeholder={searchPlaceholder} {...searchProps} />}
 
 					{showAdditional && (additional ?? <span aria-hidden='true' style={{ width: '32px', height: '32px' }} />)}
 

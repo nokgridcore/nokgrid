@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, HTMLAttributes, MouseEvent as ReactMouseEvent } from 'react';
+import { ElementType, forwardRef, HTMLAttributes, MouseEvent as ReactMouseEvent } from 'react';
 import { nokTailwindTheme } from '@nokgridcore/tokens/tailwind-theme';
 import { Icon, IconName, IconSize } from '../icons/Icon.js';
 import { Checkbox, CheckboxSize } from '../checkbox/checkbox.js';
@@ -26,6 +26,11 @@ export interface MenuItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
 	showCheckbox?: boolean;
 	checked?: boolean;
 	onCheckedChange?: (checked: boolean) => void;
+	/** Renders a link instead of a menuitem div. Pass `as` for a router link (e.g. Next's Link). */
+	href?: string;
+	as?: ElementType;
+	/** Indents the item under a SidebarSubgroup trigger. */
+	nested?: boolean;
 }
 
 const MENU_ITEM_WIDTH = '240px';
@@ -77,6 +82,9 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
 			showCheckbox = false,
 			checked = false,
 			onCheckedChange,
+			href,
+			as,
+			nested = false,
 			className,
 			style,
 			onClick,
@@ -88,7 +96,11 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
 		const isActive = state === 'active';
 		const iconColor = isDisabled ? 'disabled' : isActive ? 'brand' : 'default';
 
+		const isLink = href !== undefined || as !== undefined;
+		const Root: ElementType = as ?? (href !== undefined ? 'a' : 'div');
+
 		const handleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+			if (isDisabled && isLink) event.preventDefault();
 			onClick?.(event);
 			if (isDisabled) return;
 			if (showCheckbox) onCheckedChange?.(!checked);
@@ -106,6 +118,7 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
 			!isDisabled && !isActive && 'hover:bg-background-overlay',
 			isDisabled ? 'text-text-disabled' : isActive ? 'text-text-brand' : 'text-text-primary',
 			fieldSizeClasses[size],
+			nested && 'pl-[calc(var(--nok-spacing-component-md,12px)+28px)]',
 			colorClasses[state],
 			className,
 		]
@@ -113,11 +126,13 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
 			.join(' ');
 
 		return (
-			<div
+			<Root
 				ref={ref}
-				role='menuitem'
+				href={isDisabled ? undefined : href}
+				role={isLink ? undefined : 'menuitem'}
+				aria-current={isLink && isActive ? 'page' : undefined}
 				aria-disabled={isDisabled || undefined}
-				tabIndex={isDisabled ? -1 : 0}
+				tabIndex={isDisabled ? -1 : isLink ? undefined : 0}
 				className={classes}
 				style={{ width: MENU_ITEM_WIDTH, ...(state === 'focused' ? focusShadowStyle : undefined), ...style }}
 				onClick={handleClick}
@@ -154,7 +169,7 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
 				{showTrailingIcon && trailingIcon && (
 					<Icon name={trailingIcon} size={iconSizeForMenuItemSize[size]} color={iconColor} />
 				)}
-			</div>
+			</Root>
 		);
 	},
 );

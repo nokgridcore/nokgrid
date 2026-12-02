@@ -1,10 +1,11 @@
 'use client';
 
-import { CSSProperties, HTMLAttributes, forwardRef } from 'react';
+import { CSSProperties, HTMLAttributes, ReactNode, forwardRef } from 'react';
 import { Icon, IconName } from '../icons/Icon.js';
 
 export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
-	logo?: IconName;
+	/** An icon name renders on the brand tile; any other node (an <img>, an SVG) renders as is. */
+	logo?: IconName | ReactNode;
 	showLogo?: boolean;
 	title?: string;
 	showTitle?: boolean;
@@ -14,6 +15,10 @@ export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
 	showTrigger?: boolean;
 	showText?: boolean;
 	onTriggerClick?: () => void;
+	/** Sets aria-expanded on the trigger. Sidebar passes it in. */
+	expanded?: boolean;
+	/** Replaces the collapse trigger, e.g. a close button when the sidebar sits in a drawer. */
+	trailing?: ReactNode;
 }
 
 const titleStyle: CSSProperties = {
@@ -47,6 +52,8 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 			showTrigger = true,
 			showText = true,
 			onTriggerClick,
+			expanded,
+			trailing,
 			className,
 			style,
 			...props
@@ -77,13 +84,14 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 				<div
 					className={['flex flex-1 items-center', !showText && 'justify-center'].filter(Boolean).join(' ')}
 					style={{ gap: '14px', minWidth: 0 }}>
-					{showLogo && (
-						<div
-							className='flex shrink-0 items-center justify-center rounded-md'
-							style={{ width: '32px', height: '32px', background: 'var(--nok-color-background-brand, #F05D23)' }}>
-							{logo && <Icon name={logo} color='white' />}
-						</div>
-					)}
+					{showLogo &&
+						(logo === undefined || typeof logo === 'string' ?
+							<div
+								className='flex shrink-0 items-center justify-center rounded-md'
+								style={{ width: '32px', height: '32px', background: 'var(--nok-color-background-brand, #F05D23)' }}>
+								{logo && <Icon name={logo as IconName} color='white' />}
+							</div>
+						:	<div className='flex shrink-0 items-center justify-center'>{logo}</div>)}
 
 					{showText && (
 						<div className='flex min-w-0 flex-1 flex-col'>
@@ -116,7 +124,9 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 					)}
 				</div>
 
-				{floatingTrigger ?
+				{trailing !== undefined ?
+					trailing
+				: floatingTrigger ?
 					// Always mounted while collapsed — opacity/scale-animated so the
 					// hover reveal fades in instead of popping. The gap between the
 					// sidebar's edge and the badge is empty space, not part of the
@@ -141,6 +151,7 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 						<button
 							type='button'
 							aria-label='Toggle sidebar'
+							aria-expanded={expanded}
 							onClick={onTriggerClick}
 							className='inline-flex shrink-0 items-center justify-center rounded-full bg-background-surface'
 							style={{
@@ -150,16 +161,17 @@ export const SidebarHeader = forwardRef<HTMLDivElement, SidebarHeaderProps>(
 								transform: `scale(${showTrigger ? 1 : 0.85})`,
 								transition: 'transform 150ms ease',
 							}}>
-							<Icon name='PanelLeft' color='inverse' size='sm' />
+							<Icon name='PanelLeft' color='default' size='sm' />
 						</button>
 					</div>
 				:	showTrigger && (
 						<button
 							type='button'
 							aria-label='Toggle sidebar'
+							aria-expanded={expanded}
 							onClick={onTriggerClick}
 							className='inline-flex shrink-0 items-center justify-center'>
-							<Icon name='PanelLeft' color='inverse' size='md' />
+							<Icon name='PanelLeft' color='default' size='md' />
 						</button>
 					)
 				}

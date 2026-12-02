@@ -15,7 +15,7 @@ export const SidebarContent = forwardRef<HTMLDivElement, SidebarContentProps>(
 		// width instead of the full sidebar width — which then makes every
 		// MenuItem's own width: 100% resolve against that shrunk width instead
 		// of the real one, leaving shorter-labeled items short of the edge.
-		const classes = ['flex flex-1 flex-col self-stretch overflow-y-auto', className].filter(Boolean).join(' ');
+		const classes = ['flex flex-1 flex-col self-stretch overflow-y-auto overflow-x-hidden', className].filter(Boolean).join(' ');
 
 		return (
 			<div

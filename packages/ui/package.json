@@ -59,6 +59,7 @@
 		"./sidebar-footer": "./src/sidebar/sidebar-footer.tsx",
 		"./sidebar-group": "./src/sidebar/sidebar-group.tsx",
 		"./sidebar-content": "./src/sidebar/sidebar-content.tsx",
+		"./sidebar-subgroup": "./src/sidebar/sidebar-subgroup.tsx",
 		"./sidebar": "./src/sidebar/sidebar.tsx",
 		"./breadcrumb-item": "./src/breadcrumb/breadcrumb-item.tsx",
 		"./breadcrumb": "./src/breadcrumb/breadcrumb.tsx",
@@ -251,6 +252,10 @@
 			"./sidebar-content": {
 				"types": "./dist/sidebar/sidebar-content.d.ts",
 				"import": "./dist/sidebar/sidebar-content.js"
+			},
+			"./sidebar-subgroup": {
+				"types": "./dist/sidebar/sidebar-subgroup.d.ts",
+				"import": "./dist/sidebar/sidebar-subgroup.js"
 			},
 			"./sidebar": {
 				"types": "./dist/sidebar/sidebar.d.ts",

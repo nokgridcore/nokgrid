@@ -1,6 +1,6 @@
 'use client';
 
-import { CSSProperties, HTMLAttributes, forwardRef } from 'react';
+import { CSSProperties, ElementType, HTMLAttributes, forwardRef } from 'react';
 import { Icon, IconName } from '../icons/Icon.js';
 
 type BreadcrumbItemState = 'default' | 'hover' | 'current' | 'collapsed';
@@ -20,6 +20,9 @@ export interface BreadcrumbItemProps extends Omit<HTMLAttributes<HTMLElement>, '
 	/** Storybook/preview only: forces the focus ring on without real focus. */
 	showFocusRing?: boolean;
 	onClick?: () => void;
+	/** Renders the item as a link. Pass `as` for a router link (e.g. Next's Link). */
+	href?: string;
+	as?: ElementType;
 }
 
 const labelStyle: CSSProperties = {
@@ -49,6 +52,8 @@ export const BreadcrumbItem = forwardRef<HTMLDivElement, BreadcrumbItemProps>(
 			showSeparator = true,
 			showFocusRing = false,
 			onClick,
+			href,
+			as,
 			className,
 			style,
 			...props
@@ -110,11 +115,18 @@ export const BreadcrumbItem = forwardRef<HTMLDivElement, BreadcrumbItemProps>(
 		// isn't reliable enough to guarantee it wins here).
 		const triggerStyle = { gap: 'var(--nok-spacing-component-xs, 4px)', outline: 'none' };
 
+		const LinkRoot: ElementType = as ?? 'a';
+		const isLink = href !== undefined || as !== undefined;
+
 		const trigger =
 			isCurrent ?
 				<span className={classes} style={triggerStyle} aria-current='page'>
 					{triggerContent}
 				</span>
+			: isLink ?
+				<LinkRoot href={href} className={classes} style={triggerStyle} onClick={onClick}>
+					{triggerContent}
+				</LinkRoot>
 			:	<button type='button' className={classes} style={triggerStyle} onClick={onClick}>
 					{triggerContent}
 				</button>;
