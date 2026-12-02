@@ -108,7 +108,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			'inline-flex items-center justify-center font-body font-medium leading-none',
 			// Colours change on hover; the press scales the whole button so the label
 			// and icon come with it. Motion-gated so reduced motion keeps the colour cue only.
-			'transition-colors motion-safe:transition-[color,background-color,border-color,transform] motion-safe:duration-150 motion-safe:ease-out',
+			// 200ms with a soft ease-out (easeOutQuint) so the press and release settle
+			// instead of snapping; 150ms with the default ease-out felt abrupt.
+			'transition-colors motion-safe:transition-[color,background-color,border-color,transform] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]',
 			!isStatic && 'motion-safe:enabled:active:scale-press',
 			isIconOnly ? 'rounded-full' : 'rounded-md',
 			'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nok-color-border-focus)]',
