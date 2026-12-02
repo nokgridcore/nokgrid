@@ -62,3 +62,11 @@ export const Playground: Story = {};
 export const SmoothWithArea: Story = {
 	args: { curve: 'smooth', showAreaFill: true, series: SERIES.slice(0, 1) },
 };
+
+export const FormattedValues: Story = {
+	args: {
+		categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+		series: [{ label: 'Revenue', color: 1, values: [9200000, 12500000, 7700000, 15600000, 11200000, 14100000] }],
+		formatValue: (value: number) => `₦${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`,
+	},
+};

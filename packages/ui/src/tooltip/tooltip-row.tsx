@@ -2,7 +2,7 @@
 
 import { CSSProperties, HTMLAttributes, forwardRef } from 'react';
 
-type TooltipRowColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+type TooltipRowColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'neutral' | 'positive' | 'negative';
 
 // Omit HTMLAttributes' own `color` (a real HTML attribute, string-typed) —
 // it collides with the `color` swatch-index prop below (1-8).

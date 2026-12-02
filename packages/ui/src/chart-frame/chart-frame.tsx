@@ -186,7 +186,8 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
 				ref={ref}
 				className={['flex flex-col items-start', className].filter(Boolean).join(' ')}
 				style={{
-					width: '400px',
+					width: '100%',
+					minWidth: 0,
 					height: '328px',
 					padding: paddingForDensity[density],
 					gap: gapForDensity[density],

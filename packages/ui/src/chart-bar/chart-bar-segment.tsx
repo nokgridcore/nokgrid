@@ -4,7 +4,7 @@ import { CSSProperties, HTMLAttributes, forwardRef } from 'react';
 
 export type ChartBarSegmentOrientation = 'vertical' | 'horizontal';
 export type ChartBarSegmentState = 'default' | 'focused' | 'unfocused';
-export type ChartBarSegmentColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type ChartBarSegmentColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'neutral' | 'positive' | 'negative';
 
 export interface ChartBarSegmentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
 	orientation?: ChartBarSegmentOrientation;

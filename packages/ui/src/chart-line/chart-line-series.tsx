@@ -3,7 +3,7 @@
 import { HTMLAttributes, forwardRef } from 'react';
 
 export type ChartLineCurve = 'linear' | 'smooth';
-export type ChartLineSeriesColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type ChartLineSeriesColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'neutral' | 'positive' | 'negative';
 
 export interface ChartLineSeriesProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
 	color?: ChartLineSeriesColor;
