@@ -29,15 +29,9 @@ export interface TextAreaProps extends Omit<
 	showResize?: boolean;
 	/** Storybook preview + real functional states (error/disabled/readonly) */
 	state?: TextAreaState;
-	/**
-	 * Field height: a number (px) or any CSS length. Defaults to 84px, unless
-	 * `rows` is set without a height, in which case `rows` decides.
-	 */
+	/** Px number or CSS length. Default 84px, or `rows` when set without a height. */
 	height?: number | string;
-	/**
-	 * Grow with the content, starting from `height` (or 84px). Uses CSS
-	 * field-sizing; browsers without it keep the starting height and the grip.
-	 */
+	/** Grow with the content from `height`. Needs CSS field-sizing support. */
 	autoGrow?: boolean;
 }
 
@@ -68,7 +62,6 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 		ref,
 	) => {
 		const heightValue = typeof height === 'number' ? `${height}px` : height;
-		// Without a height, a native `rows` sizes the field; otherwise the default applies
 		const resolvedHeight = heightValue ?? (props.rows ? undefined : DEFAULT_HEIGHT);
 		const sizeStyle: CSSProperties = autoGrow
 			? ({
