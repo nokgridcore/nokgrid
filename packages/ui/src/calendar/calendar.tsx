@@ -9,11 +9,25 @@ import { CalendarPicker } from './calendar-picker.js';
 type CalendarSelection = 'single' | 'range';
 type CalendarFirstDay = 'monday' | 'sunday';
 
-export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
+export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'defaultValue'> {
 	selection?: CalendarSelection;
 	firstDay?: CalendarFirstDay;
 	/** Shows the chevron on the month label and makes it a button. */
 	showMonthSelector?: boolean;
+	/** Selected date in single mode; `null` clears it. Leave undefined to let the Calendar hold it. */
+	value?: Date | null;
+	/** Starting selection when uncontrolled. Defaults to today. */
+	defaultValue?: Date | null;
+	/** Selected range in range mode; `null` clears it. */
+	rangeValue?: [Date, Date | null] | null;
+	defaultRangeValue?: [Date, Date | null] | null;
+	/** Month shown first. Defaults to the selected date's month, else today's. */
+	defaultMonth?: Date;
+	/** Days before this can't be picked. */
+	minDate?: Date;
+	/** Days after this can't be picked. */
+	maxDate?: Date;
+	isDateDisabled?: (date: Date) => boolean;
 	onSelect?: (date: Date) => void;
 	onRangeSelect?: (range: [Date, Date | null]) => void;
 	onMonthSelectorClick?: () => void;
@@ -27,8 +41,10 @@ const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const isSameDay = (a: Date, b: Date) =>
-	a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const firstOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+const isSameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+const isSameDay = (a: Date, b: Date) => isSameMonth(a, b) && a.getDate() === b.getDate();
+const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // TODO: header + weekday typography not given. Header = label/md text/primary;
 // weekday row = caption/sm text/tertiary, matching the mock's weight.
@@ -48,6 +64,14 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 			selection = 'single',
 			firstDay = 'monday',
 			showMonthSelector = true,
+			value,
+			defaultValue,
+			rangeValue,
+			defaultRangeValue = null,
+			defaultMonth,
+			minDate,
+			maxDate,
+			isDateDisabled,
 			onSelect,
 			onRangeSelect,
 			onMonthSelectorClick,
@@ -58,11 +82,29 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 		ref,
 	) => {
 		const today = useMemo(() => startOfDay(new Date()), []);
-		const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-		// Today is the default selection; range mode starts empty.
-		const [selectedDate, setSelectedDate] = useState<Date | null>(today);
-		const [rangeStart, setRangeStart] = useState<Date | null>(null);
-		const [rangeEnd, setRangeEnd] = useState<Date | null>(null);
+		const [internalDate, setInternalDate] = useState<Date | null>(() =>
+			defaultValue === undefined ? today : defaultValue && startOfDay(defaultValue),
+		);
+		const [internalRange, setInternalRange] = useState(defaultRangeValue);
+		const selectedDate = value !== undefined ? value && startOfDay(value) : internalDate;
+		const range = rangeValue !== undefined ? rangeValue : internalRange;
+		const rangeStart = range ? startOfDay(range[0]) : null;
+		const rangeEnd = range?.[1] ? startOfDay(range[1]) : null;
+
+		const anchor = defaultMonth ?? (selection === 'range' ? rangeStart : selectedDate) ?? today;
+		const [viewDate, setViewDate] = useState(() => firstOfMonth(anchor));
+
+		// A controlled value set from outside (typed into a field, say) brings its month into view
+		const [shownValue, setShownValue] = useState(value);
+		if (value !== shownValue) {
+			setShownValue(value);
+			if (value && !isSameMonth(value, viewDate)) setViewDate(firstOfMonth(value));
+		}
+
+		const minDay = minDate && startOfDay(minDate);
+		const maxDay = maxDate && startOfDay(maxDate);
+		const isDisabled = (date: Date) =>
+			Boolean((minDay && date < minDay) || (maxDay && date > maxDay) || isDateDisabled?.(date));
 
 		// The month label opens the month/year picker over the grid. Month and
 		// year are held pending inside the picker and only applied on Done —
@@ -109,26 +151,22 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 
 		const handleDayClick = (date: Date) => {
 			const day = startOfDay(date);
+			if (isDisabled(day)) return;
 			if (selection === 'single') {
-				setSelectedDate(day);
+				setInternalDate(day);
 				onSelect?.(day);
 				return;
 			}
-			if (!rangeStart || rangeEnd) {
-				setRangeStart(day);
-				setRangeEnd(null);
-				onRangeSelect?.([day, null]);
-			} else if (day < rangeStart) {
-				setRangeStart(day);
-				setRangeEnd(rangeStart);
-				onRangeSelect?.([day, rangeStart]);
-			} else {
-				setRangeEnd(day);
-				onRangeSelect?.([rangeStart, day]);
-			}
+			const next: [Date, Date | null] =
+				!rangeStart || rangeEnd ? [day, null]
+				: day < rangeStart ? [day, rangeStart]
+				: [rangeStart, day];
+			setInternalRange(next);
+			onRangeSelect?.(next);
 		};
 
 		const dayProps = (cell: { date: Date; outside: boolean }) => {
+			if (isDisabled(cell.date)) return { state: 'disabled' as const };
 			if (cell.outside) return { state: 'outside-month' as const };
 
 			if (selection === 'range' && rangeStart) {
@@ -227,6 +265,17 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 								<CalendarDay
 									key={cell.date.toISOString()}
 									label={cell.date.getDate()}
+									aria-label={dayLabel.format(cell.date)}
+									aria-pressed={
+										selection === 'single' ?
+											Boolean(selectedDate && isSameDay(cell.date, selectedDate))
+										:	Boolean(
+												rangeStart &&
+													cell.date >= rangeStart &&
+													cell.date <= (rangeEnd ?? rangeStart),
+											)
+									}
+									aria-current={isSameDay(cell.date, today) ? 'date' : undefined}
 									onClick={() => handleDayClick(cell.date)}
 									{...dayProps(cell)}
 								/>

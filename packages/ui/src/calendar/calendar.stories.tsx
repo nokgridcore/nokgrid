@@ -45,3 +45,25 @@ export const Range: Story = {
 export const SundayStart: Story = {
 	args: { firstDay: 'sunday' },
 };
+
+const inDays = (days: number) => {
+	const d = new Date();
+	d.setDate(d.getDate() + days);
+	return d;
+};
+
+export const NoInitialSelection: Story = {
+	args: { defaultValue: null },
+};
+
+export const FutureDatesOnly: Story = {
+	args: { minDate: new Date(), maxDate: inDays(60) },
+};
+
+export const WeekdaysOnly: Story = {
+	args: { isDateDisabled: (date: Date) => date.getDay() === 0 || date.getDay() === 6 },
+};
+
+export const PresetRange: Story = {
+	args: { selection: 'range', defaultRangeValue: [inDays(2), inDays(6)] },
+};
