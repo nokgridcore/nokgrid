@@ -124,7 +124,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 		const iconColor = isDisabled ? 'disabled' : 'secondary';
 
 		return (
-			<div className={fieldClasses} style={forcedStyle}>
+			<div data-nok-field='' className={fieldClasses} style={forcedStyle}>
 				<Icon name='Search' size={searchIconSizeForInputSize[size]} color={iconColor} />
 				<input
 					ref={ref}

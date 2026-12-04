@@ -6,6 +6,7 @@ import {
 	cloneElement,
 	forwardRef,
 	isValidElement,
+	KeyboardEvent as ReactKeyboardEvent,
 	MouseEvent as ReactMouseEvent,
 	ReactElement,
 	ReactNode,
@@ -46,8 +47,16 @@ export interface SelectProps extends Omit<
 	defaultSelectedIndex?: number;
 	selectedIndex?: number;
 	onSelectedIndexChange?: (index: number) => void;
+	/** Selects the Option with this `value`; takes precedence over selectedIndex */
+	value?: string;
+	defaultValue?: string;
+	onValueChange?: (value: string) => void;
+	/** Menu height before it scrolls, in px */
+	maxMenuHeight?: number;
 	children?: ReactNode;
 }
+
+const TYPEAHEAD_RESET_MS = 500;
 
 const fieldSizeClasses: Record<SelectSize, string> = {
 	sm: 'h-control-sm px-layout-sm gap-component-sm',
@@ -101,22 +110,44 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 			defaultSelectedIndex,
 			selectedIndex: controlledSelectedIndex,
 			onSelectedIndexChange,
+			value,
+			defaultValue,
+			onValueChange,
+			maxMenuHeight = 280,
 			children,
 			id,
 			className,
 			style,
 			onClick,
+			onKeyDown,
 			...props
 		},
 		ref,
 	) => {
 		const generatedId = useId();
 		const selectId = id ?? generatedId;
+		const menuId = `${selectId}-menu`;
+		const optionId = (index: number) => `${selectId}-option-${index}`;
 		const isError = belowSlot === 'error';
 		const isUnderline = variant === 'underlined';
 		const [isOpen, setIsOpen] = useState(state === 'active');
-		const [internalSelectedIndex, setInternalSelectedIndex] = useState(defaultSelectedIndex);
-		const selectedIndex = controlledSelectedIndex ?? internalSelectedIndex;
+
+		const childrenArray = Children.toArray(children).filter((child) =>
+			isValidElement<OptionProps>(child),
+		) as ReactElement<OptionProps>[];
+		const indexOfValue = (v: string | undefined) => {
+			if (v === undefined) return undefined;
+			const index = childrenArray.findIndex((child) => child.props.value === v);
+			return index === -1 ? undefined : index;
+		};
+
+		const [internalSelectedIndex, setInternalSelectedIndex] = useState(
+			() => indexOfValue(defaultValue) ?? defaultSelectedIndex,
+		);
+		const selectedIndex =
+			value !== undefined ? indexOfValue(value) : (controlledSelectedIndex ?? internalSelectedIndex);
+		const [highlightedIndex, setHighlightedIndex] = useState<number | undefined>(undefined);
+		const typeahead = useRef({ text: '', timer: 0 as ReturnType<typeof setTimeout> | 0 });
 		// "active"/open previews the field open, same visual weight as focused.
 		const isEmphasized = state === 'focused' || state === 'active' || isOpen;
 
@@ -170,13 +201,131 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 			};
 		}, [isOpen]);
 
-		const childrenArray = Children.toArray(children) as ReactElement<OptionProps>[];
 		const selectedOption =
 			selectedIndex !== undefined ? childrenArray[selectedIndex] : undefined;
 		const selectedLabel = selectedOption?.props.label;
 
+		const isEnabled = (index: number) => childrenArray[index]?.props.state !== 'disabled';
+		const enabledIndexes = childrenArray.map((_, index) => index).filter(isEnabled);
+
+		useEffect(() => {
+			if (!isOpen || highlightedIndex === undefined) return;
+			document
+				.getElementById(`${selectId}-option-${highlightedIndex}`)
+				?.scrollIntoView({ block: 'nearest' });
+		}, [isOpen, highlightedIndex, selectId]);
+
+		const open = () => {
+			if (disabled) return;
+			setHighlightedIndex(
+				selectedIndex !== undefined && isEnabled(selectedIndex) ? selectedIndex : enabledIndexes[0],
+			);
+			setIsOpen(true);
+		};
+
+		const close = () => {
+			setIsOpen(false);
+			setHighlightedIndex(undefined);
+		};
+
+		const choose = (index: number) => {
+			if (!isEnabled(index)) return;
+			setInternalSelectedIndex(index);
+			onSelectedIndexChange?.(index);
+			const optionValue = childrenArray[index]?.props.value;
+			if (optionValue !== undefined) onValueChange?.(optionValue);
+			close();
+		};
+
+		const moveHighlight = (step: 1 | -1) => {
+			if (!enabledIndexes.length) return;
+			const position = highlightedIndex === undefined ? -1 : enabledIndexes.indexOf(highlightedIndex);
+			const next =
+				position === -1
+					? step === 1
+						? 0
+						: enabledIndexes.length - 1
+					: Math.min(Math.max(position + step, 0), enabledIndexes.length - 1);
+			setHighlightedIndex(enabledIndexes[next]);
+		};
+
+		const handleTypeahead = (character: string) => {
+			clearTimeout(typeahead.current.timer);
+			typeahead.current.text += character.toLowerCase();
+			typeahead.current.timer = setTimeout(() => {
+				typeahead.current.text = '';
+			}, TYPEAHEAD_RESET_MS);
+
+			const start = highlightedIndex ?? selectedIndex ?? -1;
+			const ordered = [...enabledIndexes.filter((i) => i > start), ...enabledIndexes.filter((i) => i <= start)];
+			const match = ordered.find((i) =>
+				childrenArray[i]?.props.label?.toLowerCase().startsWith(typeahead.current.text),
+			);
+			if (match === undefined) return;
+			if (isOpen) setHighlightedIndex(match);
+			else choose(match);
+		};
+
+		const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+			onKeyDown?.(event);
+			if (event.defaultPrevented || disabled) return;
+
+			const { key } = event;
+			// Mid-typeahead, a space is part of the label being typed ("New York"), not select/open
+			if (key === ' ' && typeahead.current.text) {
+				event.preventDefault();
+				handleTypeahead(key);
+				return;
+			}
+			if (!isOpen) {
+				if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(key)) {
+					event.preventDefault();
+					open();
+				} else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+					handleTypeahead(key);
+				}
+				return;
+			}
+
+			switch (key) {
+				case 'ArrowDown':
+					event.preventDefault();
+					moveHighlight(1);
+					break;
+				case 'ArrowUp':
+					event.preventDefault();
+					moveHighlight(-1);
+					break;
+				case 'Home':
+					event.preventDefault();
+					setHighlightedIndex(enabledIndexes[0]);
+					break;
+				case 'End':
+					event.preventDefault();
+					setHighlightedIndex(enabledIndexes[enabledIndexes.length - 1]);
+					break;
+				case 'Enter':
+				case ' ':
+					event.preventDefault();
+					if (highlightedIndex !== undefined) choose(highlightedIndex);
+					break;
+				case 'Escape':
+					event.preventDefault();
+					close();
+					break;
+				case 'Tab':
+					close();
+					break;
+				default:
+					if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+						handleTypeahead(key);
+					}
+			}
+		};
+
 		const handleTriggerClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
-			if (!disabled) setIsOpen((previous) => !previous);
+			if (isOpen) close();
+			else open();
 			onClick?.(event);
 		};
 
@@ -260,9 +409,14 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 						aria-invalid={isError || undefined}
 						aria-expanded={isOpen}
 						aria-haspopup='listbox'
+						aria-controls={menuId}
+						aria-activedescendant={
+							isOpen && highlightedIndex !== undefined ? optionId(highlightedIndex) : undefined
+						}
 						className={fieldClasses}
 						style={forcedStyle}
 						onClick={handleTriggerClick}
+						onKeyDown={handleTriggerKeyDown}
 						{...props}>
 						<span className='inline-flex items-center gap-component-sm overflow-hidden'>
 							{icon && <Icon name={icon} size={iconSizeForSelectSize[size]} color={iconColor} />}
@@ -310,7 +464,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 						createPortal(
 							<div
 								ref={menuRef}
+								id={menuId}
 								role='listbox'
+								aria-hidden={!isOpen}
 								className={`z-50 flex origin-top flex-col border border-border-default bg-background-surface shadow-md transition-[opacity,transform] duration-200 ease-in-out ${menuAppearanceClasses[variant]} ${
 									isOpen
 										? 'pointer-events-auto scale-100 opacity-100'
@@ -321,26 +477,36 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 									top: menuRect?.top ?? 0,
 									left: menuRect?.left ?? 0,
 									width: menuRect?.width ?? 0,
+									maxHeight: maxMenuHeight,
+									overflowY: 'auto',
 									visibility: menuRect ? 'visible' : 'hidden',
 								}}>
-								{Children.map(children, (child, index) => {
-									if (!isValidElement<OptionProps>(child)) return child;
-
+								{childrenArray.map((child, index) => {
 									const isChildDisabled = child.props.state === 'disabled';
 
 									return cloneElement(child, {
+										id: optionId(index),
 										variant,
+										// Focus stays on the trigger; options are reached with the arrow keys
+										tabIndex: -1,
 										state: isChildDisabled
 											? 'disabled'
 											: index === selectedIndex
 												? 'selected'
-												: 'default',
+												: index === highlightedIndex
+													? 'hovered'
+													: 'default',
+										onMouseDown: (event: ReactMouseEvent<HTMLDivElement>) => {
+											child.props.onMouseDown?.(event);
+											event.preventDefault();
+										},
+										onMouseEnter: (event: ReactMouseEvent<HTMLDivElement>) => {
+											child.props.onMouseEnter?.(event);
+											if (!isChildDisabled) setHighlightedIndex(index);
+										},
 										onClick: (event: ReactMouseEvent<HTMLDivElement>) => {
 											child.props.onClick?.(event);
-											if (isChildDisabled) return;
-											setInternalSelectedIndex(index);
-											onSelectedIndexChange?.(index);
-											setIsOpen(false);
+											choose(index);
 										},
 									});
 								})}

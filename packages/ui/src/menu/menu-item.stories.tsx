@@ -102,7 +102,7 @@ const meta = {
 		checked: false,
 		theme: 'light',
 	},
-	render: (args) => {
+	render: function Render(args) {
 		const [, updateArgs] = useArgs();
 		return (
 			<MenuItemWithTheme

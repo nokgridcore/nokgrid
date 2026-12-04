@@ -10,6 +10,8 @@ export interface SidebarFooterProps extends Omit<HTMLAttributes<HTMLDivElement>,
 	showContent?: boolean;
 	showProfile?: boolean;
 	profileImage?: string;
+	/** Shown when there's no profileImage. */
+	profileInitials?: string;
 	profileName?: string;
 	profileEmail?: string;
 	showProfileText?: boolean;
@@ -45,6 +47,7 @@ export const SidebarFooter = forwardRef<HTMLDivElement, SidebarFooterProps>(
 			showContent = false,
 			showProfile = true,
 			profileImage,
+			profileInitials,
 			profileName,
 			profileEmail,
 			showProfileText = true,
@@ -75,7 +78,10 @@ export const SidebarFooter = forwardRef<HTMLDivElement, SidebarFooterProps>(
 					<div
 						className={['flex items-center self-stretch', !showProfileText && 'justify-center'].filter(Boolean).join(' ')}
 						style={{ gap: 'var(--nok-spacing-component-sm, 8px)' }}>
-						<Avatar type='image' shape='circle' size='sm' src={profileImage} alt={profileName} className='shrink-0' />
+						{profileImage || !profileInitials ?
+							<Avatar type='image' shape='circle' size='sm' src={profileImage} alt={profileName} className='shrink-0' />
+						:	<Avatar type='initials' shape='circle' size='sm' initials={profileInitials} className='shrink-0' />
+						}
 
 						{showProfileText && (
 							<div className='flex min-w-0 flex-col'>

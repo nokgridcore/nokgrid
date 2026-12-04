@@ -3,7 +3,7 @@
 import { SVGAttributes, forwardRef } from 'react';
 
 export type ChartDonutSegmentState = 'default' | 'focused' | 'unfocused';
-export type ChartDonutSegmentColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type ChartDonutSegmentColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'neutral' | 'positive' | 'negative';
 
 export interface ChartDonutSegmentProps extends Omit<SVGAttributes<SVGSVGElement>, 'color'> {
 	color?: ChartDonutSegmentColor;

@@ -13,7 +13,7 @@ interface SidebarStoryProps extends SidebarProps {
 
 const SidebarWithTheme = ({ theme = 'light', ...props }: SidebarStoryProps) => (
 	<div data-theme={theme === 'dark' ? 'dark' : undefined} style={{ background: 'var(--nok-color-background-canvas)' }}>
-		<Sidebar {...props} />
+		<Sidebar style={{ height: '720px' }} {...props} />
 	</div>
 );
 

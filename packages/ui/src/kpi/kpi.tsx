@@ -157,7 +157,8 @@ export const Kpi = forwardRef<HTMLDivElement, KpiProps>(
 				ref={ref}
 				className={classes}
 				style={{
-					width: '260px',
+					width: '100%',
+					minWidth: 0,
 					// The fixed height reserves room for the delta/subtitle row —
 					// without it, keeping that height would leave a dead gap at the
 					// bottom instead of the card shrinking to fit its content.
@@ -188,8 +189,8 @@ export const Kpi = forwardRef<HTMLDivElement, KpiProps>(
 					{/* Tabular figures so KPI values don't jitter/misalign as digits
 					change — known gap noted in the design system's own changelog. */}
 					<span
-						className='text-text-primary'
-						style={{ fontWeight: 700, fontSize: valueFontSizeVar[size], fontVariantNumeric: 'tabular-nums' }}>
+						className='block max-w-full truncate text-text-primary'
+						style={{ fontWeight: 600, fontSize: valueFontSizeVar[size], fontVariantNumeric: 'tabular-nums' }}>
 						{value}
 					</span>
 				</div>

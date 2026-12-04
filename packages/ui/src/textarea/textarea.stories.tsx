@@ -58,6 +58,14 @@ const meta = {
 		hideHelperText: {
 			control: 'boolean',
 		},
+		height: {
+			control: 'number',
+			description: 'Field height in px (default 84). Starting height when autoGrow is on.',
+		},
+		autoGrow: {
+			control: 'boolean',
+			description: 'Grow with the content.',
+		},
 		theme: {
 			name: 'Theme',
 			control: 'select',
@@ -83,3 +91,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+/** Taller field for longer answers, such as an event description. */
+export const CustomHeight: Story = {
+	args: { height: 160, trailingLabel: undefined, placeholder: 'Describe the event...' },
+};
+
+/** Grows as the person types, starting from the default height. */
+export const AutoGrow: Story = {
+	args: {
+		autoGrow: true,
+		trailingLabel: undefined,
+		helperText: 'Keeps growing as you type',
+		defaultValue:
+			'A note for the team.\nIt grows line by line\ninstead of scrolling\ninside a fixed box.',
+	},
+};

@@ -28,6 +28,8 @@ export interface ChartLineProps extends HTMLAttributes<HTMLDivElement> {
 	showAxis?: boolean;
 	showYAxis?: boolean;
 	showLegend?: boolean;
+	/** Formats axis ticks and tooltip values, e.g. currency. */
+	formatValue?: (value: number) => string;
 	showTargetLine?: boolean;
 	targetValue?: number;
 }
@@ -66,6 +68,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 			showAxis = true,
 			showYAxis = true,
 			showLegend = true,
+			formatValue = String,
 			showTargetLine = false,
 			targetValue,
 			className,
@@ -128,7 +131,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 								display: 'flex',
 								flexDirection: 'column',
 								flexShrink: 0,
-								width: '19px',
+								minWidth: '19px',
 								height: '100%',
 								paddingBottom: '21.9px',
 								justifyContent: 'space-between',
@@ -136,7 +139,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 							}}>
 							{[...ticks].reverse().map((v, i) => (
 								<span key={i} style={yAxisLabelStyle}>
-									{v}
+									{formatValue(v)}
 								</span>
 							))}
 						</div>
@@ -263,7 +266,7 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 								}}>
 								<div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nok-spacing-component-xs, 4px)' }}>
 									{series.map((s, i) => (
-										<TooltipRow key={`${s.label}-${i}`} color={s.color} label={s.label} value={String(s.values[hoverIndex] ?? 0)} />
+										<TooltipRow key={`${s.label}-${i}`} color={s.color} label={s.label} value={formatValue(s.values[hoverIndex] ?? 0)} />
 									))}
 								</div>
 							</Tooltip>

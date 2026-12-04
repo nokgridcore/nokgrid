@@ -66,8 +66,8 @@ export const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
 
 		const containerStyle: CSSProperties = {
 			width: isCollapsed ? 'var(--nok-size-sidebar-collapsed, 64px)' : 'var(--nok-size-sidebar-expanded, 240px)',
-			height: '720px',
-			background: 'var(--nok-color-background-surface, #FFF)',
+			height: '100%',
+			background: 'var(--nok-sidebar-background, var(--nok-color-background-surface, #FFF))',
 			border: showBorder ? '1px solid var(--nok-color-border-default, #D9D9D9)' : undefined,
 			transition: 'width 200ms ease',
 			...style,
@@ -81,6 +81,7 @@ export const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
 			if (child.type === SidebarHeader) {
 				return cloneElement(child as ReactElement<SidebarHeaderProps>, {
 					showText: !isCollapsed,
+					expanded: !isCollapsed,
 					// Expanded always shows the trigger; collapsed hides it until
 					// hover. The chevron (workspace switcher hint) only shows up on
 					// an expanded header's hover.

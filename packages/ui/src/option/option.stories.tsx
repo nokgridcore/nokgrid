@@ -77,7 +77,7 @@ const meta = {
 		badgeLabel: '1',
 		theme: 'light',
 	},
-	render: (args) => {
+	render: function Render(args) {
 		const [, updateArgs] = useArgs();
 		return (
 			<OptionWithTheme

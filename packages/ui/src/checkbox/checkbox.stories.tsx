@@ -67,7 +67,7 @@ const meta = {
 		hideHelperText: false,
 		theme: 'light',
 	},
-	render: (args) => {
+	render: function Render(args) {
 		const [, updateArgs] = useArgs();
 		return (
 			<CheckboxWithTheme

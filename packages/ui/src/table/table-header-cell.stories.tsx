@@ -51,7 +51,7 @@ const meta = {
 		sortable: true,
 		theme: 'light',
 	},
-	render: (args) => {
+	render: function Render(args) {
 		const [, updateArgs] = useArgs();
 		return (
 			<TableHeaderCellWithTheme

@@ -73,8 +73,15 @@ export const Badge = ({
 			{/* StatusDot's own variant colour can match the badge's own fill
 			(e.g. filled+neutral is background-sunken on both), making it
 			disappear — `currentColor` instead inherits the badge's own content
-			colour, which already contrasts correctly in every appearance. */}
-			{dot && <StatusDot color={variant} size={size} style={{ background: 'currentColor' }} />}
+			colour, which already contrasts correctly in every appearance. `color:
+			inherit` stops StatusDot's own filled text class (white) from winning. */}
+			{dot && (
+				<StatusDot
+					color={variant}
+					size={size}
+					style={{ background: 'currentColor', color: 'inherit' }}
+				/>
+			)}
 			{leadingIcon && (
 				<Icon name={leadingIcon} size={iconSizeForBadgeSize[size]} />
 			)}

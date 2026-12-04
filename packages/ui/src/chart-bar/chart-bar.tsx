@@ -32,6 +32,8 @@ export interface ChartBarProps extends HTMLAttributes<HTMLDivElement> {
 	 * position, same as the literal spec given for it. */
 	showYAxis?: boolean;
 	showLegend?: boolean;
+	/** Formats axis ticks and tooltip values, e.g. currency. */
+	formatValue?: (value: number) => string;
 	showTargetLine?: boolean;
 	targetValue?: number;
 	/** Fixes the plot area's size along the value axis (height when vertical,
@@ -108,6 +110,7 @@ export const ChartBar = forwardRef<HTMLDivElement, ChartBarProps>(
 			showAxis = true,
 			showYAxis = true,
 			showLegend = true,
+			formatValue = String,
 			showTargetLine = false,
 			targetValue,
 			plotSize,
@@ -300,7 +303,7 @@ export const ChartBar = forwardRef<HTMLDivElement, ChartBarProps>(
 				}}>
 				<div className='flex flex-col' style={{ gap: 'var(--nok-spacing-component-xs, 4px)' }}>
 					{(layout === 'stacked' ? series : series.slice(0, 1)).map((s, si) => (
-						<TooltipRow key={`${s.label}-${si}`} color={s.color} label={s.label} value={String(s.values[hoveredIndex] ?? 0)} />
+						<TooltipRow key={`${s.label}-${si}`} color={s.color} label={s.label} value={formatValue(s.values[hoveredIndex] ?? 0)} />
 					))}
 				</div>
 			</Tooltip>
@@ -333,7 +336,7 @@ export const ChartBar = forwardRef<HTMLDivElement, ChartBarProps>(
 							<div
 								className='flex shrink-0 flex-col'
 								style={{
-									width: `${VALUE_AXIS_THICKNESS}px`,
+									minWidth: `${VALUE_AXIS_THICKNESS}px`,
 									height: plotSize !== undefined ? `${plotSize + LABEL_ROW_SIZE}px` : undefined,
 									paddingBottom: `${LABEL_ROW_SIZE}px`,
 									justifyContent: 'space-between',
@@ -341,7 +344,7 @@ export const ChartBar = forwardRef<HTMLDivElement, ChartBarProps>(
 								}}>
 								{[...ticks].reverse().map((v, i) => (
 									<span key={i} style={valueAxisLabelStyle}>
-										{v}
+										{formatValue(v)}
 									</span>
 								))}
 							</div>
@@ -482,7 +485,7 @@ export const ChartBar = forwardRef<HTMLDivElement, ChartBarProps>(
 						<div style={{ gridColumn: 2, gridRow: 2, display: 'flex', justifyContent: 'space-between' }}>
 							{ticks.map((v, i) => (
 								<span key={i} style={valueAxisLabelStyle}>
-									{v}
+									{formatValue(v)}
 								</span>
 							))}
 						</div>

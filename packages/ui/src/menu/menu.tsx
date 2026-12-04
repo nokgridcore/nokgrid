@@ -7,7 +7,6 @@ import {
 	HTMLAttributes,
 	isValidElement,
 	MouseEvent as ReactMouseEvent,
-	ReactElement,
 	ReactNode,
 	useState,
 } from 'react';
@@ -47,6 +46,8 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(
 					const isChildDisabled = child.props.state === 'disabled';
 
 					return cloneElement(child, {
+						// Link items drop their menuitem role on their own; inside a menu they need it back
+						...(child.props.href !== undefined || child.props.as !== undefined ? { role: 'menuitem' } : undefined),
 						state: isChildDisabled ? 'disabled' : index === activeIndex ? 'active' : 'default',
 						style: {
 							borderRadius: 0,
