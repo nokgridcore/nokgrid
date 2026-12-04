@@ -271,6 +271,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 			if (event.defaultPrevented || disabled) return;
 
 			const { key } = event;
+			// Mid-typeahead, a space is part of the label being typed ("New York"), not select/open
+			if (key === ' ' && typeahead.current.text) {
+				event.preventDefault();
+				handleTypeahead(key);
+				return;
+			}
 			if (!isOpen) {
 				if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(key)) {
 					event.preventDefault();

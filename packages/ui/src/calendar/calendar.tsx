@@ -44,7 +44,9 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const firstOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const isSameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 const isSameDay = (a: Date, b: Date) => isSameMonth(a, b) && a.getDate() === b.getDate();
-const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+// English like the visible month and weekday names, and the same on server and
+// browser so server-rendered labels don't mismatch on hydration.
+const dayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // TODO: header + weekday typography not given. Header = label/md text/primary;
 // weekday row = caption/sm text/tertiary, matching the mock's weight.
@@ -94,10 +96,12 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 		const anchor = defaultMonth ?? (selection === 'range' ? rangeStart : selectedDate) ?? today;
 		const [viewDate, setViewDate] = useState(() => firstOfMonth(anchor));
 
-		// A controlled value set from outside (typed into a field, say) brings its month into view
-		const [shownValue, setShownValue] = useState(value);
-		if (value !== shownValue) {
-			setShownValue(value);
+		// A controlled value set from outside (typed into a field, say) brings its month into view.
+		// Compared by time, so a fresh Date for the same day on each render doesn't reset the view.
+		const valueTime = value == null ? value : value.getTime();
+		const [shownTime, setShownTime] = useState(valueTime);
+		if (valueTime !== shownTime) {
+			setShownTime(valueTime);
 			if (value && !isSameMonth(value, viewDate)) setViewDate(firstOfMonth(value));
 		}
 

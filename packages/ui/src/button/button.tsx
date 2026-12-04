@@ -27,7 +27,7 @@ export interface ButtonProps extends Omit<
 
 const variantClasses: Record<ButtonVariant, string> = {
 	primary:
-		'bg-action-primary-default text-action-primary-text hover:bg-action-primary-hover active:bg-action-primary-pressed disabled:bg-action-primary-disabled disabled:text-white',
+		'bg-action-primary-default text-action-primary-text hover:bg-action-primary-hover active:bg-action-primary-pressed disabled:bg-action-primary-disabled disabled:text-action-primary-text',
 	secondary:
 		'bg-action-secondary-default text-action-secondary-text hover:bg-action-secondary-hover active:bg-action-secondary-pressed disabled:bg-action-secondary-disabled disabled:text-text-disabled',
 	// The border brightens on hover and press too: in dark mode the hover fill

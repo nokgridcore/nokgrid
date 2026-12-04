@@ -10,7 +10,7 @@ SidebarFooter: new `profileInitials`, shown when there's no `profileImage`.
 
 New SidebarSubgroup: a sidebar item that expands to show nested items, with an animated open/close and a rotating chevron.
 
-MenuItem: `href` renders a link (pass `as` for a router link), with `aria-current` when active and no `menuitem` role or extra tab stop. New `nested` indents an item under a subgroup.
+MenuItem: `href` renders a link (pass `as` for a router link), with `aria-current` when active and no `menuitem` role or extra tab stop (inside a Menu it keeps the `menuitem` role). New `nested` indents an item under a subgroup.
 
 TopBar: no longer shows NokGrid's own logo and product name by default. New `sidebarExpanded` sets `aria-expanded` on the toggle, and `searchProps` passes value/onChange to the search field.
 
