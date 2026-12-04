@@ -70,3 +70,14 @@ export const FormattedValues: Story = {
 		formatValue: (value: number) => `₦${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`,
 	},
 };
+
+/** A month of daily points: labels thin out to stay readable, the tooltip still covers every day. */
+export const ManyPoints: Story = {
+	args: {
+		curve: 'smooth',
+		showAreaFill: true,
+		showLegend: false,
+		categories: Array.from({ length: 30 }, (_, i) => `${i + 1} Nov`),
+		series: [{ label: 'Revenue', color: 1, values: Array.from({ length: 30 }, (_, i) => Math.round(400 + 300 * Math.sin(i / 3) + i * 20)) }],
+	},
+};

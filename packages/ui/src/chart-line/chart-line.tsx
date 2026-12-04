@@ -48,6 +48,7 @@ const yAxisLabelStyle: CSSProperties = {
 	lineHeight: 'var(--nok-typography-line-height-15-4, 15.4px)',
 };
 
+const MIN_LABEL_GAP = 56;
 const tickLabelStyle: CSSProperties = { ...yAxisLabelStyle, color: 'var(--nok-color-text-secondary, #5C5C5C)', textAlign: 'center' };
 const targetLabelStyle: CSSProperties = { ...yAxisLabelStyle, color: 'var(--nok-color-chart-label, #5C5C5C)' };
 
@@ -81,6 +82,15 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 		const plotRef = useRef<HTMLDivElement>(null);
 		const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 		const [mousePos, setMousePos] = useState<{ x: number; y: number; flip: boolean } | null>(null);
+		const [plotWidth, setPlotWidth] = useState(0);
+
+		useEffect(() => {
+			const plot = plotRef.current;
+			if (!plot) return;
+			const observer = new ResizeObserver(([entry]) => setPlotWidth(entry?.contentRect.width ?? 0));
+			observer.observe(plot);
+			return () => observer.disconnect();
+		}, []);
 
 		// Draws each series in on mount, same grow-in spirit as ChartBar. A
 		// single rAF is enough here since `grown` only ever flips once (there's
@@ -90,6 +100,9 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 			const raf = requestAnimationFrame(() => setGrown(true));
 			return () => cancelAnimationFrame(raf);
 		}, []);
+
+		// Long series (a month of days) would overlap, so label every nth point to keep labels MIN_LABEL_GAP apart
+		const labelStep = plotWidth ? Math.max(1, Math.ceil(categories.length / Math.max(2, Math.floor(plotWidth / MIN_LABEL_GAP)))) : 1;
 
 		const dataMax = Math.max(0, showTargetLine ? (targetValue ?? 0) : 0, ...series.flatMap((s) => s.values));
 		const niceMax = computeNiceMax(dataMax, tickCount);
@@ -242,9 +255,9 @@ export const ChartLine = forwardRef<HTMLDivElement, ChartLineProps>(
 								}}>
 								<div style={{ height: '1px', width: '100%', flexShrink: 0, background: 'var(--nok-color-chart-axis, #BFBFBF)' }} />
 								<div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-									{categories.map((c) => (
-										<span key={c} style={{ ...tickLabelStyle, width: '24px', display: 'flex', justifyContent: 'center' }}>
-											{c}
+									{categories.map((c, i) => (
+										<span key={i} style={{ ...tickLabelStyle, width: '24px', display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap' }}>
+											{i % labelStep === 0 ? c : null}
 										</span>
 									))}
 								</div>
