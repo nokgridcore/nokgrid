@@ -11,6 +11,7 @@ import {
 	isValidElement,
 } from 'react';
 import { ModalBody } from './modal-body.js';
+import { ModalHeader, ModalHeaderProps } from './modal-header.js';
 
 type ModalPosition = 'center' | 'bottom' | 'start' | 'end' | 'full-screen';
 type ModalSize = 'small' | 'medium' | 'large';
@@ -86,9 +87,16 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
 				)
 			: children;
 
+		// Screen readers announce the dialog by its header's title unless a label is passed in
+		const header = Children.toArray(children).find(
+			(child) => isValidElement(child) && child.type === ModalHeader,
+		) as ReactElement<ModalHeaderProps> | undefined;
+		const labelled = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
+
 		return (
 			<div className='fixed inset-0'>
 				<div
+					aria-hidden='true'
 					className='absolute inset-0'
 					// Literal color, not the --nok-color-background-inverse token —
 					// that token flips per theme (near-black in light, white in
@@ -99,7 +107,14 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
 				/>
 
 				<div className={`absolute inset-0 flex ${positionAlignClasses[position]}`}>
-					<div ref={ref} className={classes} style={{ ...dialogStyle, ...style }} {...props}>
+					<div
+						ref={ref}
+						role='dialog'
+						aria-modal='true'
+						aria-label={labelled ? undefined : header?.props.title}
+						className={classes}
+						style={{ ...dialogStyle, ...style }}
+						{...props}>
 						{dialogChildren}
 					</div>
 				</div>

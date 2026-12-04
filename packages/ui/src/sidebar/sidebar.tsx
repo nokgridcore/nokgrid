@@ -84,8 +84,9 @@ export const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
 					expanded: !isCollapsed,
 					// Expanded always shows the trigger; collapsed hides it until
 					// hover. The chevron (workspace switcher hint) only shows up on
-					// an expanded header's hover.
-					showChevron: !isCollapsed && isHover,
+					// an expanded header's hover, unless the header opts out because
+					// there's no switcher.
+					showChevron: (child.props as SidebarHeaderProps).showChevron !== false && !isCollapsed && isHover,
 					showTrigger: isCollapsed ? isHover : true,
 					onTriggerClick: isForced ? undefined : toggleCollapsed,
 				});
