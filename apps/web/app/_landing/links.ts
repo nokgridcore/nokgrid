@@ -3,11 +3,11 @@ export const SITE_URL = "https://nokgrid.vercel.app";
 
 // One place for every outbound link on the landing page.
 export const LINKS = {
-  docs: "https://nokgrid-ui.vercel.app/",
+  docs: "https://docs.nokgrid.com/",
   install:
-    "https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-developers--docs",
+    "https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-developers--docs",
   tokensDocs:
-    "https://nokgrid-ui.vercel.app/?path=/docs/foundations-overview--docs",
+    "https://docs.nokgrid.com/?path=/docs/foundations-overview--docs",
   github: "https://github.com/nokgridcore/nokgrid",
   license: "https://github.com/nokgridcore/nokgrid/blob/main/LICENSE",
   npmUi: "https://www.npmjs.com/package/@nokgridcore/ui",

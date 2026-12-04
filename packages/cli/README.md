@@ -2,7 +2,7 @@
 
 Theme [`@nokgridcore/ui`](https://www.npmjs.com/package/@nokgridcore/ui) with your own design tokens. Your designers set values in Tokens Studio; this turns their file into one CSS file that every NokGrid component follows, in light and dark.
 
-**Setting this up for a team?** The [product teams guide](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-product-teams--docs) walks designers and developers through the whole flow, from Figma to the app.
+**Setting this up for a team?** The [product teams guide](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-product-teams--docs) walks designers and developers through the whole flow, from Figma to the app.
 
 ## How it works
 
