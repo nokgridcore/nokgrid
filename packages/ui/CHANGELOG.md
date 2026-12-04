@@ -1,5 +1,19 @@
 # @nokgridcore/ui
 
+## 0.4.0
+
+**Check your Selects when upgrading.** The value and placeholder text follow `size` now (`body-sm`, `body-md`, `body-lg`) instead of 14px at every size, so `md` and `lg` Selects may show larger text.
+
+### Minor Changes
+
+- 67c9cab: Select: the menu portals into the closest dialog so it works under modal focus traps, positions correctly inside translated containers, honours `aria-invalid`, sizes the value text with `size`, and adds `renderValue` to customise the trigger's value.
+
+### Patch Changes
+
+- e8c20dc: ChartLine: x-axis labels thin out on long series so they don't overlap, and repeated category labels no longer collide as React keys.
+- 538c625: Modal: the dialog now has `role="dialog"` and `aria-modal`, and screen readers announce it by its ModalHeader `title` unless you pass `aria-label` or `aria-labelledby`. The backdrop is hidden from assistive tech.
+- 3380673: Sidebar: a SidebarHeader with `showChevron={false}` keeps the workspace switcher chevron hidden on hover.
+
 ## 0.3.0
 
 **Check your layouts when upgrading.** TopBar no longer shows NokGrid's logo and product name by default (pass `logo` and `productName`). Sidebar fills its parent's height instead of a fixed 720px, so give its parent a height. ChartFrame and Kpi fill their container's width instead of 400px and 260px.
