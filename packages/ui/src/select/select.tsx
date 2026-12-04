@@ -53,6 +53,8 @@ export interface SelectProps extends Omit<
 	onValueChange?: (value: string) => void;
 	/** Menu height before it scrolls, in px */
 	maxMenuHeight?: number;
+	/** What the closed field shows for the chosen option; defaults to its label */
+	renderValue?: (option: { label: string; value?: string }) => ReactNode;
 	children?: ReactNode;
 }
 
@@ -74,6 +76,33 @@ const labelStyleKey: Record<SelectSize, keyof typeof nokTailwindTheme.textStyles
 	sm: 'label-sm',
 	md: 'label-md',
 	lg: 'label-lg',
+};
+
+const valueStyleKey: Record<SelectSize, keyof typeof nokTailwindTheme.textStyles> = {
+	sm: 'body-sm',
+	md: 'body-md',
+	lg: 'body-lg',
+};
+
+// Inside a dialog the menu portals into the dialog: modal dialogs block pointer and scroll
+// events outside themselves. A transformed dialog becomes the menu's fixed-position origin.
+const menuContainerOf = (anchor: HTMLElement | null) =>
+	(anchor?.closest('[role="dialog"]') as HTMLElement | null) ?? document.body;
+
+const fixedOriginOf = (container: HTMLElement) => {
+	if (container === document.body) return { top: 0, left: 0 };
+	const style = getComputedStyle(container);
+	const isContainingBlock =
+		style.transform !== 'none' ||
+		style.translate !== 'none' ||
+		style.scale !== 'none' ||
+		style.rotate !== 'none' ||
+		style.perspective !== 'none' ||
+		style.filter !== 'none' ||
+		/paint|layout|strict|content/.test(style.contain);
+	if (!isContainingBlock) return { top: 0, left: 0 };
+	const rect = container.getBoundingClientRect();
+	return { top: rect.top + container.clientTop, left: rect.left + container.clientLeft };
 };
 
 // No caption-lg exists — falls back to caption-md (largest available).
@@ -114,6 +143,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 			defaultValue,
 			onValueChange,
 			maxMenuHeight = 280,
+			renderValue,
 			children,
 			id,
 			className,
@@ -128,7 +158,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 		const selectId = id ?? generatedId;
 		const menuId = `${selectId}-menu`;
 		const optionId = (index: number) => `${selectId}-option-${index}`;
-		const isError = belowSlot === 'error';
+		// A form library can mark the field invalid with aria-invalid instead of belowSlot
+		const ariaInvalid = props['aria-invalid'];
+		const isError = belowSlot === 'error' || ariaInvalid === true || ariaInvalid === 'true';
 		const isUnderline = variant === 'underlined';
 		const [isOpen, setIsOpen] = useState(state === 'active');
 
@@ -158,11 +190,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 		// check it too.
 		const menuRef = useRef<HTMLDivElement>(null);
 		const anchorRef = useRef<HTMLDivElement>(null);
-		const [isMounted, setIsMounted] = useState(false);
+		const [menuContainer, setMenuContainer] = useState<HTMLElement | null>(null);
 		const [menuRect, setMenuRect] = useState<{ top: number; left: number; width: number } | null>(null);
 
 		useEffect(() => {
-			setIsMounted(true);
+			setMenuContainer(menuContainerOf(anchorRef.current));
 		}, []);
 
 		useEffect(() => {
@@ -189,7 +221,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 
 			const updateRect = () => {
 				const rect = anchorRef.current!.getBoundingClientRect();
-				setMenuRect({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+				const origin = fixedOriginOf(menuContainer ?? document.body);
+				setMenuRect({ top: rect.bottom + 4 - origin.top, left: rect.left - origin.left, width: rect.width });
 			};
 
 			updateRect();
@@ -199,7 +232,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 				window.removeEventListener('resize', updateRect);
 				window.removeEventListener('scroll', updateRect, true);
 			};
-		}, [isOpen]);
+		}, [isOpen, menuContainer]);
 
 		const selectedOption =
 			selectedIndex !== undefined ? childrenArray[selectedIndex] : undefined;
@@ -424,13 +457,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 								<span
 									className='text-left'
 									style={{
+										...nokTailwindTheme.textStyles[valueStyleKey[size]],
 										overflow: 'hidden',
 										color: disabled ? 'var(--nok-color-text-disabled)' : 'var(--nok-color-text-primary)',
-										fontSize: 'var(--nok-typography-font-size-14)',
-										fontStyle: 'normal',
-										fontWeight: 400,
 									}}>
-									{selectedLabel}
+									{renderValue ? renderValue({ label: selectedLabel, value: selectedOption?.props.value }) : selectedLabel}
 								</span>
 							) : (
 								showPlaceholder &&
@@ -442,10 +473,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 											// text-secondary, not -tertiary — matches the design
 											// system's own contrast fix (tertiary placeholder text
 											// failed 4.5:1).
+											...nokTailwindTheme.textStyles[valueStyleKey[size]],
 											color: 'var(--nok-color-text-secondary)',
-											fontSize: 'var(--nok-typography-font-size-14)',
-											fontStyle: 'normal',
-											fontWeight: 400,
 										}}>
 										{placeholder}
 									</span>
@@ -460,7 +489,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 						/>
 					</button>
 
-					{isMounted &&
+					{menuContainer &&
 						createPortal(
 							<div
 								ref={menuRef}
@@ -511,7 +540,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 									});
 								})}
 							</div>,
-							document.body,
+							menuContainer,
 						)}
 				</div>
 

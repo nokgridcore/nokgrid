@@ -126,3 +126,68 @@ export const ValueAndKeyboard: Story = {
 		</div>
 	),
 };
+
+const ROLES = [
+	{ value: 'owner', label: 'Owner' },
+	{ value: 'admin', label: 'Admin' },
+	{ value: 'finance', label: 'Finance' },
+	{ value: 'support', label: 'Support' },
+];
+
+/**
+ * Inside a centred, translated dialog that clips its content, as modal libraries render one.
+ * The menu portals into the dialog, so it stays clickable and scrollable under a focus trap.
+ */
+export const InDialog: Story = {
+	args: { label: 'Role', placeholder: 'Choose a role' },
+	render: ({ theme = 'light', ...props }) => (
+		<div
+			data-theme={theme === 'dark' ? 'dark' : undefined}
+			style={{ position: 'relative', height: 360, width: '100%', background: 'var(--nok-color-background-canvas)' }}>
+			<div
+				role='dialog'
+				aria-label='Invite member'
+				style={{
+					position: 'absolute',
+					top: '50%',
+					left: '50%',
+					translate: '-50% -50%',
+					width: 360,
+					padding: 24,
+					overflow: 'hidden',
+					borderRadius: 12,
+					background: 'var(--nok-color-background-surface)',
+					boxShadow: '0 8px 32px rgb(0 0 0 / 0.16)',
+				}}>
+				<Select {...props}>
+					{ROLES.map((role) => (
+						<Option key={role.value} {...role} />
+					))}
+				</Select>
+			</div>
+		</div>
+	),
+};
+
+/** renderValue decorates the selected value in the trigger without changing the option labels. */
+export const RenderValue: Story = {
+	args: { label: 'Period', defaultValue: '30d', renderValue: ({ label }) => `Showing: ${label}` },
+	render: (props) => (
+		<Select {...props}>
+			<Option value='7d' label='Last 7 days' />
+			<Option value='30d' label='Last 30 days' />
+			<Option value='90d' label='Last 90 days' />
+		</Select>
+	),
+};
+
+/** aria-invalid from a form library shows the error border without a below-slot message. */
+export const AriaInvalid: Story = {
+	args: { label: 'Event type', placeholder: 'Select type', 'aria-invalid': true },
+	render: (props) => (
+		<Select {...props}>
+			<Option value='paid' label='Paid event' />
+			<Option value='free' label='Free event' />
+		</Select>
+	),
+};
