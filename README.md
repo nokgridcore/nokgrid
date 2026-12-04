@@ -7,9 +7,9 @@
 [![@nokgridcore/cli](https://img.shields.io/npm/v/@nokgridcore/cli?label=%40nokgridcore%2Fcli&style=flat-square&color=2f3d34)](https://www.npmjs.com/package/@nokgridcore/cli)
 [![MIT](https://img.shields.io/badge/license-MIT-2f3d34?style=flat-square)](LICENSE)
 
-**[Browse the Storybook](https://nokgrid-ui.vercel.app/)**: every component, variant and token, live. · **[Get the Figma library](https://www.figma.com/community/file/1692201162310521890/nokgridcore-v1)**
+**[Browse the Storybook](https://docs.nokgrid.com/)**: every component, variant and token, live. · **[Get the Figma library](https://www.figma.com/community/file/1692201162310521890/nokgridcore-v1)**
 
-**Install guides:** [designers](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-designers--docs) · [developers](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-developers--docs) · [product teams](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-product-teams--docs)
+**Install guides:** [designers](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-designers--docs) · [developers](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-developers--docs) · [product teams](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-product-teams--docs)
 ---
 
 ## The idea
@@ -76,7 +76,7 @@ The Figma library is built on the same variables the code uses, in two collectio
 
 To preview a design in dark, select the frame and switch **Theme – semantic tokens** to **dark** in the variable mode menu. Everything inside follows, including nested components, with no detaching or duplicating.
 
-The [designers guide](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-designers--docs) covers duplicating the file, publishing it as your team library, rebranding it and getting updates.
+The [designers guide](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-designers--docs) covers duplicating the file, publishing it as your team library, rebranding it and getting updates.
 
 Components in Figma carry the same names, variants and states as their React counterparts, so a handoff note can say "Select, underlined, error state" and mean exactly one thing on both sides.
 
@@ -94,7 +94,7 @@ NokGrid's look is only its default. Your team can give every component your own 
 
 4. Import the generated `nokgrid-theme.css` after NokGrid's stylesheet. Every component, in light and dark, now wears your brand.
 
-Run the command in your `predev` and `prebuild` scripts and it stays automatic: a designer's push from Figma reaches the app on the next build. The command tells you if your file is missing any token NokGrid needs. The [product teams guide](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-installation-for-product-teams--docs) walks through the whole setup; options are in the [`@nokgridcore/cli` README](packages/cli/README.md).
+Run the command in your `predev` and `prebuild` scripts and it stays automatic: a designer's push from Figma reaches the app on the next build. The command tells you if your file is missing any token NokGrid needs. The [product teams guide](https://docs.nokgrid.com/?path=/docs/getting-started-installation-for-product-teams--docs) walks through the whole setup; options are in the [`@nokgridcore/cli` README](packages/cli/README.md).
 
 ## One source, every output
 
@@ -139,11 +139,11 @@ Three brand families carry the identity, alongside neutral, red, green and blue 
 | Surfaces          | Card, Modal, Popover                                                                         |
 | Navigation        | Sidebar, Top bar, Tabs, Menu, Breadcrumb, Pagination                                         |
 
-Every component is documented in [Storybook](https://nokgrid-ui.vercel.app/) with its variants and states in both themes, next to Foundations pages that show each token's live value.
+Every component is documented in [Storybook](https://docs.nokgrid.com/) with its variants and states in both themes, next to Foundations pages that show each token's live value.
 
 ## Status
 
-NokGridCore is at **0.2**. The components are in active use and development, and the API may still change before 1.0. Breaking changes are called out in the [changelog](https://nokgrid-ui.vercel.app/?path=/docs/getting-started-changelog--docs).
+NokGridCore is at **0.2**. The components are in active use and development, and the API may still change before 1.0. Breaking changes are called out in the [changelog](https://docs.nokgrid.com/?path=/docs/getting-started-changelog--docs).
 
 Next up: shadow and elevation tokens, and bringing the remaining Figma components into code.
 
