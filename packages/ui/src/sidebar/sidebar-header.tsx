@@ -11,6 +11,7 @@ export interface SidebarHeaderProps extends HTMLAttributes<HTMLDivElement> {
 	showTitle?: boolean;
 	subtext?: string;
 	showSubtext?: boolean;
+	/** Inside a Sidebar this follows hover; pass `false` when there's no workspace switcher to hint at. */
 	showChevron?: boolean;
 	showTrigger?: boolean;
 	showText?: boolean;
